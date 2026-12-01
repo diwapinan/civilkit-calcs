@@ -402,6 +402,7 @@ export const RIBBON: RibbonTab[] = [
                 small('s-index', 'Index', 'vector', 'Element index: a dot and the index, as in v.2', { text: '.1', test: 'r = v{}' }),
                 small('s-mindex', 'Matrix index', 'matrix', 'Matrix element: a dot and (row; column), as in A.(1; 2)', { text: '.(1; 2)', test: 'r = A{}' }),
                 small('s-split', 'Split equation', 'split', 'Split long equations after the = sign: #split', { text: '#split\n', line: true }),
+                small('s-steps', 'Step equations', 'split', 'Each = of an equation on a line of its own: the equation, then = the substitution, then = the result: #steps (#wrap ends it)', { text: '#steps\n', line: true }),
                 small('s-wrap', 'Wrap equation', 'wrap', 'Wrap long equations at the end of the line: #wrap', { text: '#wrap\n', line: true }),
             ] },
             { name: 'Clipboard', buttons: [
@@ -539,7 +540,7 @@ export const RIBBON: RibbonTab[] = [
                 both('mf-output', 'Output control', 'show', 'Visibility, output mode, layout, complex format, markdown', [
                     lines('Visibility', [['#hide', '#hide\n    \n#end hide\n', 'Hide a block from the report'], ['#show', '#show\n', 'Always show'], ['#pre', '#pre\n    \n#end pre\n', 'Only before calculations'], ['#post', '#post\n    \n#end post\n', 'Only after calculations']]),
                     lines('Output mode', [['#val', '#val\n', 'Results only'], ['#equ', '#equ\n', 'Equations and results'], ['#noc', '#noc\n', 'Equations without results'], ['#nosub', '#nosub\n', 'No substitution'], ['#novar', '#novar\n', 'Substituted values only'], ['#varsub', '#varsub\n', 'Variables and values']]),
-                    lines('Layout and complex', [['#split', '#split\n', 'Split equations after ='], ['#wrap', '#wrap\n', 'Wrap equations'], ['#phasor', '#phasor\n', 'Complex as A∠φ'], ['#complex', '#complex\n', 'Complex as a + bi']]),
+                    lines('Layout and complex', [['#split', '#split\n', 'Split equations after ='], ['#steps', '#steps\n', 'Each = on a line of its own'], ['#wrap', '#wrap\n', 'Wrap equations'], ['#phasor', '#phasor\n', 'Complex as A∠φ'], ['#complex', '#complex\n', 'Complex as a + bi']]),
                 ], 'output'),
                 more('a-over', 'Overrides', 'settings', 'Lines that override a setting for the rest of the worksheet', 'overrides'),
             ] },

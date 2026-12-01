@@ -12,6 +12,7 @@ under "Crates" at the end, on plain 0.x semver, and are tagged `<crate-name>-v<v
 ## [Unreleased]
 
 ### Added
+- **`#steps`** - Each "=" of an equation on a line of its own: the equation, then "= the substitution", then "= the result", as a calculation report writes it. Applies to the rest of the document like `#split`; `#wrap` ends it. In a sheet, `>> #steps`, or the ribbon's Step equations button. (DEVIATIONS.md D20.)
 - **Dimension figures** - A ```` ```dim ```` fence in a sheet draws dimension lines (aligned, horizontal and vertical), lines and labels over a picture, with the labels filled in from the sheet's quantities (`{L}`, `{h -> mm}`) and, if wanted, the geometry too (`{60 + L/(1 m)*80}`), so the figure follows every recalculation. See "Dimension figures" in docs/sheet-syntax.md.
 - **Paste a picture into a sheet** - Ctrl+V with a picture on the clipboard writes a dim fence for it: the picture with its size in pixels and starter dimension lines to fill in. In a Calcpad worksheet the picture goes in as an image line.
 - **Dimension styles** - `style` lines in a dim fence set the arrowheads (filled, open, tick, dot, none), colour, line weight, text size and place (on, above or below the line), the decimals of the values and the label box; a named style (`style arch ...`) applies to the lines that ask for it (`style arch`).

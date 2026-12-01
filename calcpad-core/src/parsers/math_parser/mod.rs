@@ -87,6 +87,8 @@ pub struct MathParser {
     pub is_plotting: Cell<bool>,
     pub is_calculation: Cell<bool>,
     pub split: Cell<bool>,
+    /// `#steps` (D20): the substitution and the result each on a line of their own, under the equation.
+    pub steps: Cell<bool>,
     pub show_warnings: Cell<bool>,
     pub phasor: Cell<bool>,
     pub is_const: Cell<bool>,
@@ -143,6 +145,7 @@ impl MathParser {
             is_plotting: Cell::new(false),
             is_calculation: Cell::new(false),
             split: Cell::new(false),
+            steps: Cell::new(false),
             show_warnings: Cell::new(true),
             phasor: Cell::new(false),
             is_const: Cell::new(false),

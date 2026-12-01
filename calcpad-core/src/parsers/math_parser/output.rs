@@ -268,6 +268,9 @@ impl MathParser {
             if self.is_calculated.get() {
                 let mut subst = String::new();
                 let mut is_split = false;
+                let steps = self.steps.get() && format == OutputFormat::Html;
+                let mut stepped = false;
+                let mut subst_shown = false;
                 let len = rpn.len();
                 let solver_assign =
                     len == 3 && rpn[1].borrow().ttype == TokenTypes::Solver && is_assignment(&rpn[2].borrow().content);
@@ -297,13 +300,25 @@ impl MathParser {
                             };
                             if tail != subst {
                                 if self.variable_substitution.get() != VariableSubstitutionOptions::SubstitutionsOnly {
-                                    sb.push_str(&assignment);
-                                    if self.split.get() && format == OutputFormat::Html {
-                                        is_split = true;
-                                        sb.push_str("<br/><span class=\"indent\">");
+                                    if steps {
+                                        // D20: "= substitution" on a line of its own; the result goes on the next.
+                                        stepped = true;
+                                        sb.push_str("<br/><span class=\"step\">");
+                                        sb.push_str(&assignment);
+                                        sb.push_str(&subst);
+                                        sb.push_str("</span>");
+                                        subst_shown = true;
+                                    } else {
+                                        sb.push_str(&assignment);
+                                        if self.split.get() && format == OutputFormat::Html {
+                                            is_split = true;
+                                            sb.push_str("<br/><span class=\"indent\">");
+                                        }
                                     }
                                 }
-                                sb.push_str(&subst);
+                                if !subst_shown {
+                                    sb.push_str(&subst);
+                                }
                             }
                         }
                     } else {
@@ -323,10 +338,17 @@ impl MathParser {
                     r => writer.format_value(r),
                 };
                 if has_operators && res != subst || subst.is_empty() {
-                    if !sb.is_empty() {
+                    if stepped {
+                        sb.push_str("<br/><span class=\"step\">");
                         sb.push_str(&assignment);
+                        sb.push_str(&res);
+                        sb.push_str("</span>");
+                    } else {
+                        if !sb.is_empty() {
+                            sb.push_str(&assignment);
+                        }
+                        sb.push_str(&res);
                     }
-                    sb.push_str(&res);
                 }
                 if is_split {
                     sb.push_str("</span>");

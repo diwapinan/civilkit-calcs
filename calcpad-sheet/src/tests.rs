@@ -1881,3 +1881,11 @@ fn dim_figure_takes_a_named_picture_from_the_end_of_the_sheet() {
     // Format Document leaves the definition as it is.
     assert!(format(src).contains("\n[img1]: data:image/png;base64,iVBORw0KGgo=\n"));
 }
+
+#[test]
+fn steps_lay_out_each_equals_on_a_line_of_its_own() {
+    let src = "<!--sheet-->\nL1: 30.66 m\nL2: 19.99 m\nW1: 5 m\nT1: 0.2 m\n>> #steps\nC1 = 1/2*(L1+L2)*W1*T1\n";
+    let (c, html, errs) = render(src);
+    no_errors("steps", &errs, &c);
+    assert_eq!(html.matches("<span class=\"step\">").count(), 2, "{html}");
+}

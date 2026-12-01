@@ -383,6 +383,7 @@
   {"Insert":"#end nosub","Description":"Restore the substitution mode in effect before the matching #nosub","Category":"Output Control","KeywordType":"Keyword"},
   {"Insert":"#end novar","Description":"Restore the substitution mode in effect before the matching #novar","Category":"Output Control","KeywordType":"Keyword"},
   {"Insert":"#split","Description":"Split long equations after the \"=\" symbol onto a new indented line. Applies to the rest of the document; takes no condition and has no #end form - switch back with #wrap.","Category":"Output Control","KeywordType":"Keyword"},
+  {"Insert":"#steps","Description":"Put each \"=\" of an equation on a line of its own: the equation, then \"= the substitution\", then \"= the result\", under it. Applies to the rest of the document; switch back with #wrap or #split. (Our addition, DEVIATIONS.md D20.)","Example":"a = 2m\nb = 3m\n#steps\nc = a*b\n#wrap","Category":"Output Control","KeywordType":"Keyword"},
   {"Insert":"#wrap","Description":"Wrap long equations at the end of the line (default). Applies to the rest of the document; takes no condition and has no #end form - switch back with #split.","Category":"Output Control","KeywordType":"Keyword"},
   {"Insert":"#round digits","Description":"Round output to n digits after decimal point","Category":"Settings/Rounding","KeywordType":"Keyword"},
   {"Insert":"#round default","Description":"Restore rounding to default settings","Category":"Settings/Rounding","KeywordType":"Keyword"},

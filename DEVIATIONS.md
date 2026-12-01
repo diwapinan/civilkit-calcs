@@ -587,3 +587,23 @@ changes meaning. Units carry over (K in N/m and M in kg give λ in s⁻²).
 **Why:** natural frequencies of a frame or a chimney are the common use, and they needed `inverse(M)*K` first.
 
 **Tests:** the worked example in `book/src/vectors-matrices.md` (checked by `book/check-examples.mjs`).
+
+## D20. `#steps` puts each "=" of an equation on a line of its own (addition)
+
+**CalcpadCE:** an equation is one line, `C1 = ½·(L1 + L2)·W1·T1 = ½·(30.66 m + 19.99 m)·5 m·0.2 m = 25.33 m³`;
+`#split` breaks it once, after the first "=".
+
+**Here:** `#steps` lays it out as a report does, each "=" starting a line of its own under the equation:
+
+    C1 = ½·(L1 + L2)·W1·T1
+       = ½·(30.66 m + 19.99 m)·5 m·0.2 m
+       = 25.33 m³
+
+Each step is a `<span class="step">` after a `<br/>`. An equation with nothing to substitute (`a = 3 m`) stays on one
+line. Like `#split` it applies to the rest of the document; `#wrap` and `#split` end it. A worksheet without
+`#steps` is byte for byte what it was.
+
+**Why:** a calculation sheet handed in for checking writes the formula, the numbers and the result one under the
+other.
+
+**Tests:** `calcpad-core/tests/deviations.rs` (`d20_*`), `calcpad-sheet/src/tests.rs` (`steps_*`).

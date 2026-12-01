@@ -75,3 +75,21 @@ fn d12_worksheet_level_block_stays_private() {
     assert!(html.contains("= 15"), "{html}");
     assert_eq!(html.matches("<var>s</var> = 0</span>").count(), 2, "{html}");
 }
+
+/// D20: `#steps` puts the substitution and the result of each equation on lines of their own, under the equation;
+/// `#split` and `#wrap` switch it off, and an equation with nothing to substitute stays on one line.
+#[test]
+fn d20_steps_puts_each_equals_on_a_line_of_its_own() {
+    let html = render("a = 2m\nb = 3m\n#steps\nc = a*b\nd = 4m\n#wrap\ne = a*b");
+    let c = html.lines().find(|l| l.contains("<var>c</var>")).unwrap_or("");
+    // c = a·b, then "= 2 m · 3 m" and "= 6 m²", each in a step of its own.
+    let parts: Vec<&str> = c.split("<br/><span class=\"step\"> = ").collect();
+    assert_eq!(parts.len(), 3, "{c}");
+    assert!(parts[0].ends_with("<var>b</var>") && parts[1].starts_with('2') && parts[2].starts_with('6') && parts[2].contains("unit"), "{c}");
+    let d = html.lines().find(|l| l.contains("<var>d</var>")).unwrap_or("");
+    assert!(!d.contains("step"), "nothing to substitute: one line: {d}");
+    let e = html.lines().find(|l| l.contains("<var>e</var>")).unwrap_or("");
+    assert!(!e.contains("step") && !e.contains("<br/>"), "#wrap ends it: {e}");
+    let s = render("a = 2m\n#steps\n#split\nc = a*3");
+    assert!(!s.contains("class=\"step\"") && s.contains("class=\"indent\""), "#split replaces it: {s}");
+}

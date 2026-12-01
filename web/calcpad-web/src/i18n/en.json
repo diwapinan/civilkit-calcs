@@ -421,6 +421,8 @@
   "ribbon.btn.s-mindex.title": "Matrix element: a dot and (row; column), as in A.(1; 2)",
   "ribbon.btn.s-split.label": "Split equation",
   "ribbon.btn.s-split.title": "Split long equations after the = sign: #split",
+  "ribbon.btn.s-steps.label": "Step equations",
+  "ribbon.btn.s-steps.title": "Each = of an equation on a line of its own: the equation, then = the substitution, then = the result: #steps (#wrap ends it)",
   "ribbon.btn.s-sub.label": "Subscript",
   "ribbon.btn.s-sub.title": "Subscript: an underscore after a name, as in a_1",
   "ribbon.btn.s-wrap.label": "Wrap equation",

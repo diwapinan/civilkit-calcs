@@ -65,6 +65,7 @@ pub enum Keyword {
     EndVarSub,
     Const,
     Split,
+    Steps,
     Wrap,
     Deg,
     Rad,
@@ -104,7 +105,7 @@ pub enum Keyword {
     SkipLine,
 }
 
-const KEYWORDS: [(Keyword, &str); 59] = [
+const KEYWORDS: [(Keyword, &str); 60] = [
     (Keyword::Hide, "hide"),
     (Keyword::Show, "show"),
     (Keyword::Pre, "pre"),
@@ -127,6 +128,7 @@ const KEYWORDS: [(Keyword, &str); 59] = [
     (Keyword::EndVarSub, "end varsub"),
     (Keyword::Const, "const"),
     (Keyword::Split, "split"),
+    (Keyword::Steps, "steps"),
     (Keyword::Wrap, "wrap"),
     (Keyword::Deg, "deg"),
     (Keyword::Rad, "rad"),
@@ -1449,8 +1451,19 @@ impl ExpressionParser {
                 self.p().is_const.set(true);
                 return Ok(KeywordResult::None);
             }
-            Keyword::Split => self.p().split.set(true),
-            Keyword::Wrap => self.p().split.set(false),
+            Keyword::Split => {
+                self.p().split.set(true);
+                self.p().steps.set(false);
+            }
+            // D20: each "=" of an equation on a line of its own.
+            Keyword::Steps => {
+                self.p().split.set(false);
+                self.p().steps.set(true);
+            }
+            Keyword::Wrap => {
+                self.p().split.set(false);
+                self.p().steps.set(false);
+            }
             Keyword::Deg => self.p().set_degrees(0),
             Keyword::Rad => self.p().set_degrees(1),
             Keyword::Gra => self.p().set_degrees(2),

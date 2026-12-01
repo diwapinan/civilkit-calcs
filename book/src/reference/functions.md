@@ -528,6 +528,7 @@ Directives start with `#`. The block forms (`#if` ... `#end if`) are listed once
 | `#nosub` | Show equations with variable names only, without substituted values. Optionally takes a condition. Applies to the rest of the document, or up to a matching #end nosub. |
 | `#novar` | Show equations with substituted values only, without variable names. Optionally takes a condition. Applies to the rest of the document, or up to a matching #end novar. |
 | `#split` | Split long equations after the "=" symbol onto a new indented line. Applies to the rest of the document; takes no condition and has no #end form - switch back with #wrap. |
+| `#steps` | Put each "=" of an equation on a line of its own: the equation, then "= the substitution", then "= the result", under it. Applies to the rest of the document, like #split; switch back with #wrap or #split. (Our addition, DEVIATIONS.md D20.) |
 | `#wrap` | Wrap long equations at the end of the line (default). Applies to the rest of the document; takes no condition and has no #end form - switch back with #split. |
 | `#format spec` | Specify custom format string |
 | `#format default` | Restore default formatting |
