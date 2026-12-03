@@ -338,7 +338,8 @@ impl MathParser {
                     r => writer.format_value(r),
                 };
                 if has_operators && res != subst || subst.is_empty() {
-                    if stepped {
+                    // D20: the result on a line of its own, also when there was nothing to substitute.
+                    if stepped || (steps && !sb.is_empty()) {
                         sb.push_str("<br/><span class=\"step\">");
                         sb.push_str(&assignment);
                         sb.push_str(&res);

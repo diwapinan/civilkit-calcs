@@ -294,6 +294,11 @@ fn slice(t: &[(Tok, bool)], ctx: &Ctx) -> Result<String, String> {
                     piece = name.clone();
                     kind = K::Unit;
                     unitish = true;
+                } else if prev == K::Close && !next_is_lp && !ctx.defined.contains(name) {
+                    // A unit after a closing parenthesis, `2*(61.9 + 101.1) kg`: Calcpad needs the `*`.
+                    piece = format!("*{name}");
+                    kind = K::Unit;
+                    unitish = true;
                 } else {
                     if operand(prev) {
                         return Err("two values in a row".into());
@@ -401,7 +406,8 @@ fn slice(t: &[(Tok, bool)], ctx: &Ctx) -> Result<String, String> {
         in_unit = unitish;
         chain = new_chain;
         caret = new_caret;
-        if space && !out.is_empty() && piece != ")" && !out.ends_with('(') && kind != K::Dot && prev != K::Dot {
+        let glued = kind == K::Unit && piece.starts_with('*');
+        if space && !glued && !out.is_empty() && piece != ")" && !out.ends_with('(') && kind != K::Dot && prev != K::Dot {
             out.push(' ');
         }
         out.push_str(&piece);

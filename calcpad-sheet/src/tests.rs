@@ -1889,3 +1889,19 @@ fn steps_lay_out_each_equals_on_a_line_of_its_own() {
     no_errors("steps", &errs, &c);
     assert_eq!(html.matches("<span class=\"step\">").count(), 2, "{html}");
 }
+
+#[test]
+fn a_unit_after_a_parenthesis_multiplies() {
+    let (c, html, errs) = render("<!--sheet-->\nIDR = 2*(61.915+101.078) kg\nq = (2 + 3) kN/m\n");
+    no_errors("unit after )", &errs, &c);
+    assert!(c.text.contains("IDR = 2*(61.915+101.078)*kg"), "{}", c.text);
+    assert!(c.text.contains("q = (2 + 3)*kN/m"), "{}", c.text);
+    let t = text(&html);
+    assert!(t.contains("( 61.91 + 101.08 ) kg = 325.99 kg") && t.contains("( 2 + 3 ) kN m = 5 kN"), "{t}");
+    // A name defined in the sheet is not a unit: (a + b) c stays an error, read as text with a warning.
+    let c = compile("<!--sheet-->\nc: 2\nx = (1 + 2) c\n");
+    assert!(c.diagnostics.iter().any(|d| d.line == 2 && d.message.contains("looks like a calculation")), "{:?}", c.diagnostics);
+    // Prose with an "=" and no number is still prose, with no warning.
+    let c = compile("<!--sheet-->\nNote = see the drawing\n");
+    assert!(c.diagnostics.is_empty(), "{:?}", c.diagnostics);
+}

@@ -1330,6 +1330,13 @@ impl<'a> Comp<'a> {
 
     fn quantities(&mut self, content: &str, idx: usize) -> bool {
         let Some((stmts, note)) = self.parse_quantities(content, true) else {
+            if let Some(why) = self.not_a_calculation(content) {
+                self.diag(
+                    idx,
+                    Severity::Warning,
+                    format!("looks like a calculation but is not valid ({why}); read as text"),
+                );
+            }
             return false;
         };
         self.flush_prose();
@@ -1366,6 +1373,31 @@ impl<'a> Comp<'a> {
             self.emit(text, idx);
         }
         true
+    }
+
+    /// Why a line written as `name = expression` (with a number or an operator after the `=`) is not a calculation:
+    /// the translator's message, for a warning. None when the line does not look like one, as prose with an `=`.
+    fn not_a_calculation(&self, content: &str) -> Option<String> {
+        let (parts, _) = split_line(content, true);
+        let part = parts.first()?.trim();
+        let (lhs, rhs) = part.split_once('=')?;
+        if !names::is_name(lhs.trim()) || rhs.starts_with('=') {
+            return None;
+        }
+        let rhs = rhs.trim();
+        let (e, unit) = match rhs.rfind("->") {
+            Some(q) => (rhs[..q].trim(), Some(rhs[q + 2..].trim())),
+            None => (rhs, None),
+        };
+        if e.is_empty() || !e.chars().any(|c| c.is_ascii_digit() || "+-*/^()".contains(c)) {
+            return None;
+        }
+        if let Some(u) = unit {
+            if let Err(m) = expr::translate_unit(u) {
+                return Some(format!("the unit '{u}': {m}"));
+            }
+        }
+        expr::translate(e, &self.ctx(false)).err()
     }
 
     /// `name: expression [-> unit]` or `name = expression`, several separated by `;`, then

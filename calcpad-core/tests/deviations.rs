@@ -90,6 +90,9 @@ fn d20_steps_puts_each_equals_on_a_line_of_its_own() {
     assert!(!d.contains("step"), "nothing to substitute: one line: {d}");
     let e = html.lines().find(|l| l.contains("<var>e</var>")).unwrap_or("");
     assert!(!e.contains("step") && !e.contains("<br/>"), "#wrap ends it: {e}");
+    // Numbers only: nothing to substitute, the result still goes on a line of its own.
+    let n = render("#steps\nk = 2*(61.915 + 101.078)*kg");
+    assert_eq!(n.matches("<span class=\"step\">").count(), 1, "{n}");
     let s = render("a = 2m\n#steps\n#split\nc = a*3");
     assert!(!s.contains("class=\"step\"") && s.contains("class=\"indent\""), "#split replaces it: {s}");
 }

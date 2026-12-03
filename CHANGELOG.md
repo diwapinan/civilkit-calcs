@@ -12,6 +12,7 @@ under "Crates" at the end, on plain 0.x semver, and are tagged `<crate-name>-v<v
 ## [Unreleased]
 
 ### Added
+- **A unit after a parenthesis in a sheet** - `IDR = 2*(61.915+101.078) kg` now multiplies by the unit (Calcpad's `(...)*kg`), shown as `2·(61.915 + 101.078) kg`. A line written as `name = ...` that is still not a calculation gets a warning with the reason instead of turning into text silently. Under `#steps`, an equation of numbers only also puts its result on a line of its own.
 - **`#steps`** - Each "=" of an equation on a line of its own: the equation, then "= the substitution", then "= the result", as a calculation report writes it. Applies to the rest of the document like `#split`; `#wrap` ends it. In a sheet, `>> #steps`, or the ribbon's Step equations button. (DEVIATIONS.md D20.)
 - **Dimension figures** - A ```` ```dim ```` fence in a sheet draws dimension lines (aligned, horizontal and vertical), lines and labels over a picture, with the labels filled in from the sheet's quantities (`{L}`, `{h -> mm}`) and, if wanted, the geometry too (`{60 + L/(1 m)*80}`), so the figure follows every recalculation. See "Dimension figures" in docs/sheet-syntax.md.
 - **Paste a picture into a sheet** - Ctrl+V with a picture on the clipboard writes a dim fence for it: the picture with its size in pixels and starter dimension lines to fill in. In a Calcpad worksheet the picture goes in as an image line.
