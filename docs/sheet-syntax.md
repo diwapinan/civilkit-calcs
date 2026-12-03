@@ -193,6 +193,11 @@ with the cursor after its `| ` for the label. **Click** with the editor's cursor
 point goes in at the cursor (`dim ` then two clicks gives `dim 120,330 740,330 `); with the cursor elsewhere a click
 selects the fence, as before. Each drag or click is one undo step.
 
+**Resize the figure** with the mouse, as a picture in a word processor: a click on it selects it, with a frame and eight
+handles. Drag a handle to make it larger or smaller (its shape is kept: a corner follows the larger pull, the top and
+bottom handles work through the height); on release the editor writes the new size as `width N` on the image line
+(replaced, or added after the picture's size). Escape or a click elsewhere unselects it. One undo step.
+
 The compiler writes the figure as Calcpad text lines holding HTML: the picture, an SVG layer in the
 picture's pixel coordinates, and the labels as HTML over it, with `#val ... #end val` and
 `#equ ... #end equ` around the values, so the output mode around the fence is kept. The report needs no

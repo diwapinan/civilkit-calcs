@@ -1195,6 +1195,8 @@ const onLineEditRequest = ref<{
   dimDraw?: (groupId: string, fence: number, kind: string, x1: number, y1: number, x2: number, y2: number) => boolean
   /** A click on a dimension figure: puts the point at the editor's cursor when that is inside the fence; false otherwise. */
   dimPick?: (groupId: string, fence: number, x: number, y: number) => boolean
+  /** A resize of a dimension figure in the preview: sets `width N` on the fence's image line. */
+  dimResize?: (groupId: string, fence: number, width: number) => boolean
 } | null>(null)
 
 // Rich-text editing of a Markdown block; Milkdown is fetched when the first block is edited.
@@ -1996,6 +1998,10 @@ function onPreviewWindowMessage(e: MessageEvent): void {
       && onLineEditRequest.value?.dimDraw?.(groupId, n('fence'), data.kind, n('x1'), n('y1'), n('x2'), n('y2'))) {
       if (narrow.value) mobilePane.value = 'edit'
     }
+    return
+  }
+  if (data.type === 'dimResize') {
+    if (Number.isFinite(Number(data.fence)) && Number.isFinite(Number(data.width))) onLineEditRequest.value?.dimResize?.(groupId, Number(data.fence), Number(data.width))
     return
   }
   if (data.type === 'dimPick') {

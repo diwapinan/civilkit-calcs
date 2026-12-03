@@ -17,11 +17,11 @@ const frame = `<!doctype html><body style="margin:20px">${fig}<script>window.cli
     + `document.addEventListener('DOMContentLoaded', function() { var FRAME_ID = 'g1';\n${DIM_PICK_SCRIPT}\n});</script></body>`;
 const dir = mkdtempSync(join(tmpdir(), 'dim-pick-'));
 writeFileSync(join(dir, 'frame.html'), frame);
-writeFileSync(join(dir, 'index.html'), '<!doctype html><body style="margin:0"><iframe id="f" src="frame.html" style="width:760px;height:500px;border:0"></iframe>'
+writeFileSync(join(dir, 'index.html'), '<!doctype html><body style="margin:0"><iframe id="f" src="frame.html" style="width:960px;height:600px;border:0"></iframe>'
     + '<script>window.got=[];addEventListener("message",e=>got.push(e.data));</script></body>');
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-const page = await browser.newPage({ viewport: { width: 800, height: 520 } });
+const page = await browser.newPage({ viewport: { width: 1000, height: 620 } });
 await page.goto('file://' + join(dir, 'index.html'));
 const f = page.frameLocator('#f');
 await f.locator('.ck-dim-tip').waitFor({ state: 'attached', timeout: 5000 });
@@ -41,6 +41,30 @@ check(got[0]?.type === 'dimDraw' && got[0].fence === 7 && got[0].kind === 'hdim'
 check(got[1]?.type === 'dimPick' && got[1].fence === 7 && got[1].x === 250 && got[1].y === 120 && got[1].line === 7, `a click posts dimPick (${JSON.stringify(got[1])})`);
 check(await f.locator('.ck-dim-ghost').count() === 0, 'the dashed line goes when the drag ends');
 check(await page.frame({ url: /frame\.html$/ }).evaluate(() => window.clicks) === 0, 'the page\'s own click handler does not see them');
+// A click selects the figure (frame and handles); dragging the right-hand handle 100 px wider posts dimResize.
+const fr = page.frame({ url: /frame\.html$/ });
+check(await fr.evaluate(() => document.querySelector('.ck-dimfig').classList.contains('ck-dim-sel')), 'a click selects the figure');
+const h = await f.locator('.ck-dim-h-e').boundingBox();
+check(h && h.width > 0, 'the handles show on the selected figure');
+await page.mouse.move(h.x + h.width / 2, h.y + h.height / 2);
+await page.mouse.down();
+await page.mouse.move(h.x + h.width / 2 + 100, h.y + h.height / 2, { steps: 5 });
+check(Math.round((await f.locator('.ck-dimfig').boundingBox()).width) === 740, 'the figure follows the handle');
+await page.mouse.up();
+await page.waitForTimeout(200);
+const rs = (await page.evaluate(() => window.got)).find(m => m.type === 'dimResize');
+check(rs && rs.fence === 7 && rs.width === 740, `a resize posts dimResize with the new width (${JSON.stringify(rs)})`);
+// A corner keeps the shape: pulling the bottom edge 50 px down is 100 px wider for a 2:1 picture.
+const s2 = await f.locator('.ck-dim-h-s').boundingBox();
+await page.mouse.move(s2.x + 4, s2.y + 4); await page.mouse.down();
+await page.mouse.move(s2.x + 4, s2.y + 54, { steps: 5 }); await page.mouse.up();
+await page.waitForTimeout(200);
+const rs2 = (await page.evaluate(() => window.got)).filter(m => m.type === 'dimResize').at(-1);
+check(rs2 && rs2.width === 840, `the bottom handle keeps the picture's shape (${JSON.stringify(rs2)})`);
+await page.keyboard.press('Escape');
+check(!(await fr.evaluate(() => document.querySelector('.ck-dimfig').classList.contains('ck-dim-sel'))), 'Escape unselects it');
+check(await fr.evaluate(() => window.clicks) === 0, 'no click reaches the page');
+
 await browser.close();
 console.log(fails.length ? `${fails.length} FAIL` : 'all ok');
 process.exit(fails.length ? 1 : 0);

@@ -58,7 +58,7 @@ import { attachOperatorReplacer } from './editor/operator-replacer';
 import { attachAutoIndenter } from './editor/auto-indent';
 import { attachToFormula } from './editor/to-formula-monaco';
 import { attachPictureHiding, attachPicturePaste, insertPicture, readPicture } from './editor/paste-dim';
-import { dimFence, drawEdit, pickEdit } from './editor/dim-edit';
+import { dimFence, drawEdit, pickEdit, resizeEdit } from './editor/dim-edit';
 import { registerFormattingCommands, getParseMode } from './editor/formatting-commands';
 import { looksLikeLine, sheetInsert } from './wasm/sheet-insert';
 import { insertEdit, type InsertBlock } from './wasm/sheet-blocks';
@@ -2034,6 +2034,17 @@ async function bootstrap(): Promise<void> {
             ed.setPosition({ lineNumber: e.line, column: e.caret });
             ed.revealLineInCenterIfOutsideViewport(e.line);
             ed.focus();
+            return true;
+        },
+        dimResize: (groupId: string, fence: number, width: number) => {
+            const ed = groups.get(groupId)?.editor;
+            const model = ed?.getModel();
+            const f = model ? dimFence(model.getLinesContent(), fence) : null;
+            const e = model && f && Number.isFinite(width) ? resizeEdit(model.getLinesContent(), f, width) : null;
+            if (!ed || !model || !e) return false;
+            ed.pushUndoStop();
+            ed.executeEdits('dim-resize', [{ range: { startLineNumber: e.line, startColumn: 1, endLineNumber: e.line, endColumn: model.getLineMaxColumn(e.line) }, text: e.text }]);
+            ed.pushUndoStop();
             return true;
         },
         dimPick: (groupId: string, fence: number, x: number, y: number) => {

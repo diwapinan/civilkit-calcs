@@ -1,6 +1,6 @@
 // Unit checks for src/editor/dim-edit.ts, the editor side of picking on a dimension figure (node --experimental-strip-types).
 import assert from 'node:assert/strict';
-import { dimFence, dimInsertLine, dragKind, drawEdit, fenceNear, pickEdit } from '../calcpad-web/src/editor/dim-edit.ts';
+import { dimFence, dimInsertLine, dragKind, drawEdit, fenceNear, pickEdit, resizeEdit } from '../calcpad-web/src/editor/dim-edit.ts';
 
 const doc = ['<!--sheet-->', 'L: 6 m', '```dim', 'image a.png 800x400', '  hdim 1,2 3,2 | x', '```', 'M: 1'];
 const f = dimFence(doc, 3);
@@ -34,4 +34,10 @@ assert.equal(dimInsertLine(two, { open: 2, close: 7 }, 6, 'style arrow tick'), 5
 assert.equal(dimInsertLine(two, { open: 2, close: 7 }, 6, 'vdim 1,1 1,9'), 7, 'a line goes after the cursor line');
 assert.equal(dimInsertLine(two, { open: 2, close: 7 }, 8, 'vdim 1,1 1,9'), 7, 'from outside, before the closing line');
 assert.equal(dimInsertLine(two, { open: 9, close: 11 }, 10, 'style arrow dot'), 11, 'a style in a fence of a picture only');
+// A resize writes the width on the image line: replaced, or added after the size (before any alt text).
+const pic = ['```dim', '  image [img1] 1600x800 width 640 alt Beam width', 'hdim 1,1 9,1', '```'];
+assert.deepEqual(resizeEdit(pic, { open: 1, close: 4 }, 512.4), { line: 2, text: '  image [img1] 1600x800 width 512 alt Beam width' });
+assert.deepEqual(resizeEdit(['```dim', 'image a.png 800x400 alt A width B', '```'], { open: 1, close: 3 }, 300), { line: 2, text: 'image a.png 800x400 width 300 alt A width B' });
+assert.deepEqual(resizeEdit(['```dim', 'image a.png 800x400', '```'], { open: 1, close: 3 }, 300), { line: 2, text: 'image a.png 800x400 width 300' });
+assert.equal(resizeEdit(['```dim', 'hdim 1,1 2,1', '```'], { open: 1, close: 3 }, 300), null, 'no image line');
 console.log('dim-edit: all ok');

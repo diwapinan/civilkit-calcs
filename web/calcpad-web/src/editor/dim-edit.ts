@@ -97,3 +97,24 @@ export function dimInsertLine(lines: string[], f: DimFence, at: number, text: st
     }
     return at > f.open && at < f.close ? at + 1 : f.close;
 }
+
+/**
+ * The fence's image line with its display width set to `width` CSS pixels (a resize in the preview): `width N` replaced,
+ * or added after the picture's size. Null when the fence has no image line. Returns the line number and its new text.
+ */
+export function resizeEdit(lines: string[], f: DimFence, width: number): { line: number; text: string } | null {
+    for (let n = f.open + 1; n < f.close && n <= lines.length; n++) {
+        const s = lines[n - 1];
+        if (!/^\s*image\b/i.test(s)) continue;
+        const indent = /^\s*/.exec(s)?.[0] ?? '';
+        const words = s.trim().split(/\s+/);
+        const alt = words.findIndex((w, i) => i > 1 && w.toLowerCase() === 'alt');
+        const end = alt < 0 ? words.length : alt;
+        const w = String(Math.max(1, Math.round(width)));
+        const at = words.findIndex((x, i) => i > 1 && i < end && x.toLowerCase() === 'width');
+        if (at >= 0 && at + 1 < words.length) words[at + 1] = w;
+        else words.splice(Math.min(3, end), 0, 'width', w);
+        return { line: n, text: indent + words.join(' ') };
+    }
+    return null;
+}
