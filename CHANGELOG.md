@@ -12,6 +12,7 @@ under "Crates" at the end, on plain 0.x semver, and are tagged `<crate-name>-v<v
 ## [Unreleased]
 
 ### Added
+- **Number formats and values in sheet tables** - Under `>> #format ...` a pipe table's numbers are written in that format (`3088.93` as `3,088.93` under `#,#.00`), right-aligned unless the separator row says otherwise; a cell can hold a value from the calculation, `{C1 -> m^3}` or `{EDF :n1}` with its own format. `#val` now honours a format written after the expression (DEVIATIONS.md D21).
 - **A unit after a parenthesis in a sheet** - `IDR = 2*(61.915+101.078) kg` now multiplies by the unit (Calcpad's `(...)*kg`), shown as `2·(61.915 + 101.078) kg`. A line written as `name = ...` that is still not a calculation gets a warning with the reason instead of turning into text silently. Under `#steps`, an equation of numbers only also puts its result on a line of its own.
 - **`#steps`** - Each "=" of an equation on a line of its own: the equation, then "= the substitution", then "= the result", as a calculation report writes it. Applies to the rest of the document like `#split`; `#wrap` ends it. In a sheet, `>> #steps`, or the ribbon's Step equations button. (DEVIATIONS.md D20.)
 - **Dimension figures** - A ```` ```dim ```` fence in a sheet draws dimension lines (aligned, horizontal and vertical), lines and labels over a picture, with the labels filled in from the sheet's quantities (`{L}`, `{h -> mm}`) and, if wanted, the geometry too (`{60 + L/(1 m)*80}`), so the figure follows every recalculation. See "Dimension figures" in docs/sheet-syntax.md.

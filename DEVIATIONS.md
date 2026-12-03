@@ -607,3 +607,18 @@ line. Like `#split` it applies to the rest of the document; `#wrap` and `#split`
 other.
 
 **Tests:** `calcpad-core/tests/deviations.rs` (`d20_*`), `calcpad-sheet/src/tests.rs` (`steps_*`).
+
+## D21. `#val` honours a format written after the expression (addition)
+
+**CalcpadCE:** in `#val` mode a value is written as its number, rounded to the decimals in force; a format after the
+expression (`'x:n2'`) is ignored there, as is `#format`.
+
+**Here:** a format written after the expression is honoured in `#val` mode too: `'6988.6:#,#.00'` is `6,988.60`.
+`#format` alone still does not touch `#val` output, so a value written into an SVG attribute or a style stays a plain
+number. A worksheet with no `:format` inside a `#val` block is byte for byte what it was.
+
+**Why:** the sheet's tables (`calcpad-sheet/src/table.rs`) write each number as `#val` with the format in force, so a
+table follows `>> #format` without a value's equation around it.
+
+**Tests:** `calcpad-core/tests/deviations.rs` (`d21_*`), `calcpad-sheet/src/tests.rs` (`tables_*`).
+

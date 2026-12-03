@@ -5,6 +5,7 @@
 //! The grammar is documented in docs/sheet-syntax.md.
 
 mod dim;
+mod table;
 pub mod expr;
 mod format;
 pub mod input;
@@ -221,6 +222,9 @@ struct Comp<'a> {
     defined: &'a HashSet<String>,
     /// The pictures the sheet defines (`[name]: data:image/...` lines), for ```dim fences.
     images: HashMap<String, String>,
+    /// The number format in force from a raw `#format` line (None for the default): under one, a pipe table's
+    /// numbers are written by the engine (table.rs). `#round` alone leaves a table's numbers as typed.
+    num_format: Option<String>,
     found: HashSet<String>,
     defs: Vec<Def>,
     out: Vec<String>,
@@ -277,6 +281,7 @@ impl<'a> Comp<'a> {
             opts,
             defined,
             images: HashMap::new(),
+            num_format: None,
             found: HashSet::new(),
             defs: Vec::new(),
             out: Vec::new(),
@@ -397,6 +402,31 @@ impl<'a> Comp<'a> {
                     let _ = &mut used;
                     self.latex = self.latex || !plain_tex;
                 }
+                PKind::Normal if {
+                    let rows: Vec<&str> = ls.iter().map(|(t, _)| t.as_str()).collect();
+                    table::is_table(&rows) && (table::has_values(&rows) || self.num_format.is_some())
+                } =>
+                {
+                    // A table whose numbers the engine writes (a value in braces, or a number format in force).
+                    self.flush_md(&mut md);
+                    if !first && blank.is_some() {
+                        self.pending_blank = blank;
+                    }
+                    let mut latex = self.latex;
+                    let (out, errs) = {
+                        let ctx = self.ctx(false);
+                        table::compile(&ls, self.num_format.as_deref(), &ctx, plain_tex, &mut latex)
+                    };
+                    self.latex = latex;
+                    for (line, m) in errs {
+                        self.diag(line, Severity::Error, m);
+                    }
+                    for (l, i) in out {
+                        self.emit(l, i);
+                    }
+                    first = false;
+                    continue;
+                }
                 PKind::Normal => {
                     if let Some((level, text)) = heading(&ls[0].0).filter(|_| ls.len() == 1) {
                         if !needs_md(&tex::mask(text)) {
@@ -446,6 +476,15 @@ impl<'a> Comp<'a> {
         self.flush_md(&mut md);
         if !first {
             self.pending_blank = trailing;
+        }
+    }
+
+    /// Follows a raw `#format` line, for the tables after it (table.rs).
+    fn number_format(&mut self, raw: &str) {
+        let t = raw.trim();
+        if t.to_ascii_lowercase().starts_with("#format") {
+            let f = t[7..].trim();
+            self.num_format = (!f.is_empty() && !f.eq_ignore_ascii_case("default")).then(|| f.to_string());
         }
     }
 
@@ -542,6 +581,7 @@ impl<'a> Comp<'a> {
         self.kinds = vec![LineKind::Blank; lines.len()];
         // A figure may use a picture defined further down (the editor puts them at the end of the sheet).
         self.images = lines.iter().filter_map(|l| image_def(l)).map(|(n, u)| (n.to_string(), u.to_string())).collect();
+        self.num_format = None;
         let mut fence: Option<Fence> = None;
         let mut math: Option<(Vec<String>, usize)> = None;
         let mut marker_seen = false;
@@ -736,6 +776,7 @@ impl<'a> Comp<'a> {
             if let Some(rest) = content.strip_prefix(">>") {
                 self.flush_prose();
                 let rest = rest.strip_prefix(' ').unwrap_or(rest);
+                self.number_format(rest);
                 self.raw_defs(rest);
                 let r = self.raw(rest);
                 self.mark(idx, LineKind::Raw);

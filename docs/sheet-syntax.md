@@ -83,6 +83,32 @@ next to the calculation it describes (state, sequence, Gantt, pie, treemap, quad
 mind map, requirement, timeline and class diagrams as well as flow charts); `web/e2e/diagram-samples-check.mjs`
 opens each one in the app and checks that it draws.
 
+### Values and number formats in tables
+
+A pipe table's numbers can follow the sheet's number format, and its cells can hold values from the calculation:
+
+```
+>> #format #,#.00
+
+| Item     | Quantity            | Unit |
+|----------|---------------------|:----:|
+| Slab     | 3088.93             | kg   |
+| Deck     | {C1 -> m^3}         | m³   |
+| Formwork | {EDF :n1}           | m²   |
+```
+
+* Under a `#format` (written as a raw line, `>> #format ...`), every cell that is a number is written by the engine
+  in that format: `3088.93` and `6988.6` show as `3,088.93` and `6,988.60` under `#,#.00`. `>> #format default`
+  ends it. `#round` alone leaves a table's numbers as typed.
+* A cell that is a value in braces is worked out where the table stands: `{C1}` is the number of `C1`, `{C1 -> m^3}`
+  the number in that unit with the unit after it, and `{expr :n1}` (a format after a colon: `n2`, `f3`, `0.00`,
+  `#,#.00`, `e3`, `g4`) formats that value whatever the `#format` is.
+* A number or value with no alignment in the separator row is right-aligned; `:---`, `:---:` and `---:` set it.
+  Other cells are text, with `**bold**`, `*italic*`, `` `code` `` and `$formulas$`.
+* A table like this is written as an HTML table in Calcpad text lines, each number an expression in `#val` mode with
+  its format (`'3088.93:#,#.00'`, DEVIATIONS.md D21). A table with no value in braces and no `#format` in force is
+  Markdown, as before. A value that is not an expression is an error on its row. This is our addition.
+
 ### Dimension figures
 
 A fenced code block tagged `dim` (or `dimension`) draws dimension lines and labels over a picture, and

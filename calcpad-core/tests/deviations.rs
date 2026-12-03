@@ -96,3 +96,12 @@ fn d20_steps_puts_each_equals_on_a_line_of_its_own() {
     let s = render("a = 2m\n#steps\n#split\nc = a*3");
     assert!(!s.contains("class=\"step\"") && s.contains("class=\"indent\""), "#split replaces it: {s}");
 }
+
+/// D21: in #val mode a format written after the expression is honoured; #format alone is not.
+#[test]
+fn d21_val_mode_honours_an_explicit_format() {
+    let html = render("x = 6988.6\n#format #,#.00\n#val\n'<i>'x:#,#.00'</i><b>'x'</b><u>'1234.5:n0'</u>\n#end val");
+    assert!(html.contains("<i>6,988.60</i>"), "{html}");
+    assert!(html.contains("<b>6988.6</b>"), "{html}");
+    assert!(html.contains("<u>1,235</u>") || html.contains("<u>1,234</u>"), "{html}");
+}

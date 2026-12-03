@@ -774,6 +774,12 @@ impl MathParser {
         let convert = |d: f64| netfmt::double_to_string(netfmt::round_even_digits(d, decimals));
         let format_result_value = |value: &Value| -> String {
             if let Value::Real(real) = value {
+                // D21: a format written after the expression (`'x:n2'`) is honoured; #format alone is not, so a
+                // value in an SVG attribute or a style stays a plain number.
+                if let Some(f) = real.units.as_ref().and_then(|u| u.format_string()).filter(|f| !f.is_empty()) {
+                    let s = netfmt::double_to_string_format(real.d, &f);
+                    return if s == "-0" { "0".to_string() } else { s };
+                }
                 return convert(real.d);
             }
             let c = value.complex();

@@ -1905,3 +1905,22 @@ fn a_unit_after_a_parenthesis_multiplies() {
     let c = compile("<!--sheet-->\nNote = see the drawing\n");
     assert!(c.diagnostics.is_empty(), "{:?}", c.diagnostics);
 }
+
+#[test]
+fn tables_take_the_number_format_and_values() {
+    let src = "<!--sheet-->\nC1: 25.3341 m^3\n>> #format #,#.00\n\n| Item | Qty | Unit |\n|---|---|:-:|\n| Slab | 3088.93 | kg |\n| Deck | {C1 -> m^3} | m³ |\n| Two | {C1*1000 :n0} | |\n\n>> #format default\n\n| a | b |\n|---|---|\n| x | 6988.6 |\n";
+    let (c, html, errs) = render(src);
+    no_errors("tables", &errs, &c);
+    let t = text(&html);
+    // Under the format: numbers and values formatted by the engine; a value's own format wins.
+    assert!(t.contains("Slab 3,088.93 kg"), "{t}");
+    assert!(t.contains("Deck 25.33 m^3 m³"), "{t}");
+    assert!(t.contains("Two 25,334"), "{t}");
+    assert!(html.contains("<td style=\"text-align:right\">3,088.93</td>"), "{html}");
+    assert!(html.contains("<td style=\"text-align:center\">kg</td>"), "{html}");
+    // After #format default, a table with no values in braces is Markdown again, its numbers as typed.
+    assert!(c.text.contains("#markdown") && t.contains("x 6988.6"), "{}", c.text);
+    // A value that is not an expression is an error on its row.
+    let c = compile("<!--sheet-->\n| a |\n|---|\n| {(1 + 2} |\n");
+    assert_eq!(c.diagnostics.iter().map(|d| d.line).collect::<Vec<_>>(), vec![3], "{:?}", c.diagnostics);
+}
