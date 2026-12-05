@@ -245,6 +245,10 @@ struct Comp<'a> {
     keys: Vec<KeyItem>,
     /// The levels of the collapsible sections that are open (`## Workings {collapse}`).
     collapses: Vec<usize>,
+    /// An open `::: columns` section: its line, and whether it is a grid (set widths) rather than flowing columns.
+    cols: Option<(usize, bool)>,
+    /// The opening tag of the next cell of an open grid of columns.
+    col_cell: String,
 }
 
 /// A quantity or input marked `{key}`.
@@ -297,6 +301,8 @@ impl<'a> Comp<'a> {
             key_pending: false,
             keys: Vec::new(),
             collapses: Vec::new(),
+            cols: None,
+            col_cell: String::new(),
         }
     }
 
@@ -786,6 +792,10 @@ impl<'a> Comp<'a> {
             if self.unit_def(&content, idx) {
                 continue;
             }
+            if indent == 0 && self.stack.is_empty() && content.starts_with(":::") {
+                self.columns(&content, idx);
+                continue;
+            }
             if indent == 0 && image_def(&content).is_some() {
                 // A picture for a dim fence: data, not text, so it writes nothing.
                 self.mark(idx, LineKind::Raw);
@@ -869,10 +879,114 @@ impl<'a> Comp<'a> {
             self.close();
         }
         self.flush_prose();
+        if let Some((open, grid)) = self.cols.take() {
+            self.diag(open, Severity::Warning, "the columns section is never closed with :::; it runs to the end");
+            self.emit(if grid { "'</div></div>" } else { "'</div>" }, lines.len().saturating_sub(1));
+        }
         self.close_form(lines.len().saturating_sub(1));
         let last = lines.len().saturating_sub(1);
         while self.collapses.pop().is_some() {
             self.emit("'</details>", last);
+        }
+    }
+
+    /// A column layout, as a section of a word-processor page set in columns:
+    /// `::: columns N [widths a b ...] [gap LENGTH] [line]` opens it, `::: column` starts the next column and a bare
+    /// `:::` closes it. Without widths the content flows down the columns (balanced, a `::: column` forces a break);
+    /// with widths each `::: column` starts the next cell of a grid of those relative widths.
+    fn columns(&mut self, content: &str, idx: usize) {
+        self.flush_prose();
+        self.pending_blank = None;
+        self.mark(idx, LineKind::Block);
+        let words: Vec<String> = content[3..].split_whitespace().map(|w| w.to_ascii_lowercase()).collect();
+        match words.first().map(String::as_str) {
+            None => match self.cols.take() {
+                Some((_, grid)) => self.emit(if grid { "'</div></div>" } else { "'</div>" }, idx),
+                None => self.diag(idx, Severity::Warning, "::: closes a columns section, but none is open; ignored"),
+            },
+            Some("column" | "col" | "break") => match self.cols {
+                Some((_, true)) => {
+                    let cell = self.col_cell.clone();
+                    self.emit(format!("'</div>{cell}"), idx)
+                }
+                Some((_, false)) => self.emit("'<div class=\"ck-colbreak\" style=\"break-before:column\"></div>", idx),
+                None => self.diag(idx, Severity::Warning, "::: column is a break inside a ::: columns section; ignored"),
+            },
+            Some("columns" | "cols") => {
+                if let Some((_, grid)) = self.cols.take() {
+                    // A new section closes the one before, as Word's continuous section break does.
+                    self.emit(if grid { "'</div></div>" } else { "'</div>" }, idx);
+                }
+                let mut n: Option<usize> = None;
+                let mut widths: Vec<f64> = Vec::new();
+                let mut gap = "2em".to_string();
+                let mut line = false;
+                let mut bad: Vec<String> = Vec::new();
+                let mut i = 1;
+                while i < words.len() {
+                    let w = words[i].as_str();
+                    match w {
+                        "line" | "rule" => line = true,
+                        "gap" if i + 1 < words.len() => {
+                            i += 1;
+                            let g = &words[i];
+                            if g.parse::<f64>().is_ok() {
+                                gap = format!("{g}px");
+                            } else if g.chars().all(|c| c.is_ascii_alphanumeric() || c == '.') {
+                                gap = g.clone();
+                            } else {
+                                bad.push(g.clone());
+                            }
+                        }
+                        "widths" | "width" => {
+                            while i + 1 < words.len() {
+                                match words[i + 1].trim_end_matches('%').parse::<f64>() {
+                                    Ok(v) if v > 0.0 => {
+                                        widths.push(v);
+                                        i += 1;
+                                    }
+                                    _ => break,
+                                }
+                            }
+                        }
+                        _ => match w.parse::<usize>() {
+                            Ok(v) if n.is_none() && (1..=6).contains(&v) => n = Some(v),
+                            _ => bad.push(w.to_string()),
+                        },
+                    }
+                    i += 1;
+                }
+                if !bad.is_empty() {
+                    self.diag(idx, Severity::Warning, format!("not understood in ::: columns: {}; ignored", bad.join(" ")));
+                }
+                let rule = if line { ";column-rule:1px solid #b0b7c3" } else { "" };
+                if widths.is_empty() {
+                    let n = n.unwrap_or(2);
+                    self.emit(format!("'<div class=\"ck-cols\" style=\"column-count:{n};column-gap:{gap}{rule}\">"), idx);
+                    self.cols = Some((idx, false));
+                } else {
+                    if n.is_some_and(|n| n != widths.len()) {
+                        self.diag(idx, Severity::Warning, format!("{} widths given for {} columns; the widths are used", widths.len(), n.unwrap()));
+                    }
+                    let tpl = widths.iter().map(|w| format!("{}fr", fmt_num(*w))).collect::<Vec<_>>().join(" ");
+                    // A line between the cells sits half way across the gap.
+                    let (cgap, cell) = if line {
+                        (
+                            format!("calc({gap} / 2)"),
+                            format!("<div class=\"ck-col\" style=\"min-width:0;border-left:1px solid #b0b7c3;padding-left:calc({gap} / 2)\">"),
+                        )
+                    } else {
+                        (gap.clone(), "<div class=\"ck-col\" style=\"min-width:0\">".to_string())
+                    };
+                    self.emit(
+                        format!("'<div class=\"ck-cols ck-cols-grid\" style=\"display:grid;grid-template-columns:{tpl};column-gap:{cgap};align-items:start\"><div class=\"ck-col\" style=\"min-width:0\">"),
+                        idx,
+                    );
+                    self.col_cell = cell;
+                    self.cols = Some((idx, true));
+                }
+            }
+            Some(other) => self.diag(idx, Severity::Warning, format!("::: {other} is not known (::: columns, ::: column or :::); ignored")),
         }
     }
 
@@ -1860,3 +1974,9 @@ fn stmt_text(s: &Stmt) -> String {
 
 #[cfg(test)]
 mod tests;
+
+/// A width for CSS: no trailing zeros.
+fn fmt_num(v: f64) -> String {
+    let s = format!("{v:.4}");
+    s.trim_end_matches('0').trim_end_matches('.').to_string()
+}

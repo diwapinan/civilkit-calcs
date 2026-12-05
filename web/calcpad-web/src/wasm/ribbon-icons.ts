@@ -140,6 +140,7 @@ export const ICONS_BIG: Record<string, string> = {
     br: ln('M5 8h22M5 16h15a5 5 0 010 10h-4') + ac('M14.500 22l-4 4 4 4'),
     hr: gd('M8 8h16M8 24h16') + ln('M4 16h24'),
     // A page break: two half pages with a dashed cut between them.
+    columns: fs('f1', 'M4 5h10v22H4zM18 5h10v22H18z') + ac('M7 10h4M7 14h4M7 18h4M21 10h4M21 14h4M21 18h4'),
     page: fs('f1', 'M7 3h12l6 6v7H7z') + fs('f1', 'M7 21h18v6a2 2 0 01-2 2H9a2 2 0 01-2-2z') + p('ac da', 'M3 18.500h26'),
     olist: ln('M13 8h15M13 16h15M13 24h15') + p('at', 'M5.500 6.500l2-1.500V11M5 14c0-2 4-2 4 0 0 1.500-4 3-4 4h4M5 21.500c1-2 4-1.500 4 0 0 1.500-2 1.500-2 1.500s2 0 2 1.500c0 2.500-3.500 2.500-4.500.500'),
     star: q('M16 4l3.800 7.800 8.500 1.200-6.200 6 1.500 8.500L16 23.500 8.400 27.500l1.500-8.500-6.200-6 8.500-1.200z'),
@@ -263,6 +264,7 @@ export const ICONS_SMALL: Record<string, string> = {
     br: sm('M4 6h16M4 12h12a3 3 0 010 6H12', 'M14 16l-2 2 2 2'),
     hr: sm('M3 12h18', '', '', '', '<path class="gd" d="M7 7h10M7 17h10"/>'),
     colour: sm('', '', '', 'M12 3C8 9 6 12 6 15a6 6 0 0012 0c0-3-2-6-6-12z'),
+    columns: sm('M5 8h4M5 12h4M5 16h4M15 8h4M15 12h4M15 16h4', 'M12 3v18', 'M3 3h18v18H3z'),
     page: sm('', 'M3 12h18', 'M6 3h12v7H6zM6 14h12v7H6z'),
     sun: sm('', 'M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2', '', 'M12 8a4 4 0 100 8 4 4 0 000-8z'),
     moon: sm('', '', '', 'M20 14A8 8 0 0110 4a8 8 0 1010 10z'),

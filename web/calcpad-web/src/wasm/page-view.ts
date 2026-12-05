@@ -70,6 +70,8 @@ function script(g: PageGeometry, label: string): string {
     var tag = el.tagName;
     if (/^(SCRIPT|STYLE|LINK|META|TITLE|HEAD|NOSCRIPT|TEMPLATE)$/.test(tag) || el.id === ID) return false;
     if (/^(TABLE|FIGURE|IMG|SVG|PRE|HR|CANVAS|UL|OL|BLOCKQUOTE|H[1-6]|P)$/i.test(tag)) return true;
+    // A columns section is laid out by the browser as a whole: moving one of its parts would upset the columns.
+    if (el.classList && el.classList.contains('ck-cols')) return true;
     for (var c = el.firstElementChild; c; c = c.nextElementSibling) {
       if (c.id === ID) continue;
       var d = getComputedStyle(c).display;

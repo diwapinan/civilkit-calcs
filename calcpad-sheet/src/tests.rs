@@ -1924,3 +1924,33 @@ fn tables_take_the_number_format_and_values() {
     let c = compile("<!--sheet-->\n| a |\n|---|\n| {(1 + 2} |\n");
     assert_eq!(c.diagnostics.iter().map(|d| d.line).collect::<Vec<_>>(), vec![3], "{:?}", c.diagnostics);
 }
+
+#[test]
+fn columns_section() {
+    let src = "# Slab\n\n::: columns 2 line\nIDW = 0.65 m\nIDH = 0.15 m\n::: column\nIDF = 5*IDW*IDH\n:::\nAfter\n";
+    let (c, html, errs) = render(src);
+    no_errors("columns", &errs, &c);
+    assert!(c.text.contains("'<div class=\"ck-cols\" style=\"column-count:2;column-gap:2em;column-rule:1px solid #b0b7c3\">"), "{}", c.text);
+    let a = html.find("ck-cols").unwrap();
+    let b = html.find("ck-colbreak").unwrap();
+    let f = html.find("IDF").unwrap_or(usize::MAX);
+    let after = html.find("After").unwrap();
+    assert!(a < b && b < after, "{html}");
+    let _ = f;
+    // The section is closed before the text after it.
+    let close = html[b..].find("</div>").map(|i| i + b).unwrap();
+    assert!(close < after);
+
+    // Set widths: a grid, one cell per column.
+    let (c, html, errs) = render("::: columns widths 40 60 gap 12\nA = 1\n::: column\nB = 2\n:::\n");
+    no_errors("grid", &errs, &c);
+    assert!(c.text.contains("grid-template-columns:40fr 60fr;column-gap:12px;"), "{}", c.text);
+    assert_eq!(html.matches("<div class=\"ck-col\"").count(), 2, "{html}");
+
+    // Not closed: closed at the end with a warning. A stray ::: is a warning.
+    let c = compile("::: columns 3\nA = 1\n");
+    assert!(c.text.trim_end().ends_with("'</div>"), "{}", c.text);
+    assert_eq!(c.diagnostics.len(), 1);
+    let c = compile("A = 1\n:::\n");
+    assert_eq!(c.diagnostics.len(), 1);
+}

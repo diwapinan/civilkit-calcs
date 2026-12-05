@@ -12,6 +12,7 @@ under "Crates" at the end, on plain 0.x semver, and are tagged `<crate-name>-v<v
 ## [Unreleased]
 
 ### Added
+- **Columns in a sheet** - `::: columns 2` ... `::: column` ... `:::` sets a part of the page in columns, flowing as in Word, or with `widths 55 45` as fixed columns (a picture beside its calculation); `gap` and `line` options. A Columns menu on the ribbon inserts the common layouts.
 - **Resize a dimension figure with the mouse** - A click on a figure in the preview selects it with a frame and eight handles, as in a word processor; dragging a handle resizes it (shape kept) and writes `width N` on the fence's image line.
 - **Number formats and values in sheet tables** - Under `>> #format ...` a pipe table's numbers are written in that format (`3088.93` as `3,088.93` under `#,#.00`), right-aligned unless the separator row says otherwise; a cell can hold a value from the calculation, `{C1 -> m^3}` or `{EDF :n1}` with its own format. `#val` now honours a format written after the expression (DEVIATIONS.md D21).
 - **A unit after a parenthesis in a sheet** - `IDR = 2*(61.915+101.078) kg` now multiplies by the unit (Calcpad's `(...)*kg`), shown as `2·(61.915 + 101.078) kg`. A line written as `name = ...` that is still not a calculation gets a warning with the reason instead of turning into text silently. Under `#steps`, an equation of numbers only also puts its result on a line of its own.

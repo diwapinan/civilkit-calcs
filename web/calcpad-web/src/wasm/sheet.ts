@@ -113,8 +113,8 @@ export async function formatSheet(src: string): Promise<string> {
     return mod.format(src);
 }
 
-/** The look of a quantity's note and of a run of input lines (`sheet-form`): classes in the compiled text, styled here instead of inline. */
-export const SHEET_CSS = '<style id="cprs-sheet">.sheet-note{color:#5f6a77;font-style:italic;margin-left:.6em}.sheet-form{border-left:3px solid #8aa4c8;padding:.15em 0 .15em .8em;margin:.5em 0}@media screen{.dark-theme .sheet-note{color:#7c8896}.dark-theme .sheet-form{border-left-color:#4f6a8f}}</style>';
+/** The look of a quantity's note, of a run of input lines (`sheet-form`) and of a columns section (`ck-cols`): classes in the compiled text, styled here instead of inline. */
+export const SHEET_CSS = '<style id="cprs-sheet">.sheet-note{color:#5f6a77;font-style:italic;margin-left:.6em}.sheet-form{border-left:3px solid #8aa4c8;padding:.15em 0 .15em .8em;margin:.5em 0}.ck-cols{margin:.5em 0}.ck-cols p,.ck-cols table,.ck-cols .ck-dimfig,.ck-cols img,.ck-cols svg{break-inside:avoid}.ck-cols>p:first-child,.ck-col>p:first-child,.ck-col>h1:first-child,.ck-col>h2:first-child,.ck-col>h3:first-child,.ck-col>h4:first-child,.ck-col>h5:first-child,.ck-col>h6:first-child{margin-top:0}@media screen{.dark-theme .sheet-note{color:#7c8896}.dark-theme .sheet-form{border-left-color:#4f6a8f}}</style>';
 
 /**
  * The look of a key line (`sheet-key`, the star the compiler puts after a line ending in `{key}`), of the key results list

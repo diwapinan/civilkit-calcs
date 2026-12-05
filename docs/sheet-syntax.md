@@ -59,6 +59,35 @@ KaTeX, which is bundled with the app and loaded the first time a sheet has a for
 rendered page needs no script and the content security policy is unchanged. For Word and Excel
 a formula is written as its TeX source in italics.
 
+### Columns
+
+A part of the page can be set in columns, as a section of a word-processor page: a picture beside its calculation,
+or a list of short inputs in two columns. `::: columns` opens the section, `::: column` starts the next column and a
+bare `:::` closes it; what follows takes the full width again.
+
+~~~
+::: columns widths 55 45 line
+```dim
+image [img1] 1600x800 width 100%
+hdim 60,30 330,30 | {IDW}
+```
+::: column
+IDW = 0.65 m
+IDF = 5*IDW*(2*IDH + IDL)
+:::
+~~~
+
+- `::: columns N` (1 to 6, default 2): the content flows down N columns of the same width, balanced, as in Word;
+  `::: column` forces a break to the next column.
+- `widths a b ...`: columns of these relative widths (`widths 40 60`, or `widths 1 2 1`); each `::: column` starts the
+  next one, so the content of each column is exactly what you put there.
+- `gap LENGTH` (default `2em`; a bare number is pixels) and `line` (a thin line between the columns).
+
+The section is a part of the top level of the sheet (not inside an `if` or a loop). A new `::: columns` closes the
+one before; one left open runs to the end of the sheet, with a warning. The ribbon's Columns menu (Document > Page,
+and next to Dimension figure) inserts the common layouts. The page view keeps a columns section whole on one page
+where it fits. The Word file writes the columns one after the other, full width.
+
 ### Page breaks
 
 A prose line holding Calcpad's page break, `<div style="page-break-after:always"></div>`, passes through as

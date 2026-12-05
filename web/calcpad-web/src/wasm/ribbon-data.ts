@@ -144,6 +144,33 @@ const PAL_DIAGRAMS: Section[] = DIAGRAM_STARTERS.map(s => ({
     items: s.items.map((d): Entry => ({ label: d.label, title: d.title, text: cpdFence(d.source) + '\n', sheet: sheetFence(d.source) + '\n', line: true, diagram: d.source })),
 }));
 
+/**
+ * The Columns menu: a part of the page set in columns, as a section of a word-processor page. A `::: columns` section in
+ * a sheet (calcpad-sheet/src/lib.rs, columns()); the same layout as HTML lines in a worksheet.
+ */
+const colEntry = (label: string, title: string, sheet: string, text: string): Entry => ({ label, title, sheet: sheet + '\n', text: text + '\n', line: true });
+const WS_BREAK = "'<div style=\"break-before:column\"></div>";
+const PAL_COLUMNS: Section[] = [
+    { heading: 'Columns', items: [
+        colEntry('Two columns', 'The text flows down two columns of the same width; ::: column moves on to the next one',
+            '::: columns 2\nLeft column\n::: column\nRight column\n:::',
+            "'<div style=\"column-count:2;column-gap:2em\">\n'Left column\n" + WS_BREAK + "\n'Right column\n'</div>"),
+        colEntry('Three columns', 'The text flows down three columns of the same width',
+            '::: columns 3\nFirst\n::: column\nSecond\n::: column\nThird\n:::',
+            "'<div style=\"column-count:3;column-gap:2em\">\n'First\n" + WS_BREAK + "\n'Second\n" + WS_BREAK + "\n'Third\n'</div>"),
+        colEntry('Two columns with a line', 'Two columns with a line between them',
+            '::: columns 2 line\nLeft column\n::: column\nRight column\n:::',
+            "'<div style=\"column-count:2;column-gap:2em;column-rule:1px solid #b0b7c3\">\n'Left column\n" + WS_BREAK + "\n'Right column\n'</div>"),
+        colEntry('Picture | calculation', 'A narrow column for a picture and a wide one for the calculation (widths 45 55)',
+            '::: columns widths 45 55\nPicture here\n::: column\nCalculation here\n:::',
+            "'<div style=\"display:grid;grid-template-columns:45fr 55fr;column-gap:2em;align-items:start\"><div style=\"min-width:0\">\n'Picture here\n'</div><div style=\"min-width:0\">\n'Calculation here\n'</div></div>"),
+    ] },
+    { heading: 'Breaks', items: [
+        { label: 'Next column', title: 'Start the next column here (inside a columns section)', sheet: '::: column\n', text: WS_BREAK + '\n', line: true },
+        { label: 'End of columns', title: 'Close the columns section: what follows takes the full width again', sheet: ':::\n', text: "'</div>\n", line: true, skip: 'closes a section opened on another line' },
+    ] },
+];
+
 /** The Dimension style menu: lines for a ```dim fence (calcpad-sheet/src/dim.rs), put into the fence near the cursor. */
 const dimEntry = (label: string, text: string, title: string): Entry =>
     ({ label, title, text: text + '\n', sheet: text + '\n', line: true, dim: true, skip: 'a line of a dim fence, not a worksheet line' });
@@ -522,6 +549,7 @@ export const RIBBON: RibbonTab[] = [
                 big('pl-image', 'Image', 'image', 'Insert a picture from a file: <img src="./image.png"> in a worksheet, ![Image](./image.png) in a sheet', { text: IMAGE_WS, line: true, sheet: IMAGE_SHEET }),
                 action('pl-dimfig', 'Dimension figure', 'dimfig', "Insert a picture with dimension lines whose labels come from the sheet's quantities: a ```dim fence (in a worksheet, an image line)", 'dimfigure'),
                 pal('pl-dimstyle', 'Dimension style', 'dimstyle', 'Styles and lines for a dimension figure: put into the dim block at or near the cursor', PAL_DIMSTYLE),
+                pal('pl-columns', 'Columns', 'columns', 'Set a part of the page in columns, such as a picture beside its calculation', PAL_COLUMNS),
             ] },
         ],
     },
@@ -603,6 +631,7 @@ export const RIBBON: RibbonTab[] = [
             { name: 'Page', buttons: [
                 action('d-pdfsettings', 'Page setup', 'headfoot', 'Paper size, orientation and margins for PDF export (the Settings dialog)', 'settings:export'),
                 big('d-pagebreak', 'Page break', 'page', PAGE_BREAK_TITLE, { text: PAGE_BREAK, line: true, sheet: PAGE_BREAK_SHEET }),
+                pal('d-columns', 'Columns', 'columns', 'Set a part of the page in columns, such as a picture beside its calculation', PAL_COLUMNS),
             ] },
             { name: 'Report', buttons: [
                 action('d-report', 'Report', 'report', 'Show the print layout', 'mode:report'),
